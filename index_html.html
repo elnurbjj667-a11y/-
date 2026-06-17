@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoService Pro - Клиенттерді басқару жүйесі</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Light Theme (default) */
+        body.light {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        body.light .card-bg, body.light .sidebar, body.light .top-bar, body.light .section-card {
+            background: white;
+            color: #333;
+        }
+        body.light .sidebar {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+        }
+        body.light .sidebar .menu-item {
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Dark Theme */
+        body.dark {
+            background: #1a1a2e;
+        }
+        body.dark .card-bg, body.dark .top-bar, body.dark .section-card, body.dark .modal-content {
+            background: #2d2d44;
+            color: #e0e0e0;
+        }
+        body.dark .section-card {
+            background: #2d2d44;
+            color: #e0e0e0;
+        }
+        body.dark table td, body.dark table th {
+            border-color: #444;
+            color: #ddd;
+        }
+        body.dark .stat-card, body.dark .chart-card {
+            background: #2d2d44;
+            color: #e0e0e0;
+        }
+        body.dark .stat-info h2, body.dark .stat-info h4 {
+            color: #e0e0e0;
+        }
+        body.dark .search-box {
+            background: #1a1a2e;
+        }
+        body.dark .search-box input {
+            color: white;
+        }
+        body.dark .sidebar {
+            background: linear-gradient(180deg, #0a0a15 0%, #1a1a2e 100%);
+        }
+        body.dark .filter-bar input, body.dark .filter-bar select {
+            background: #1a1a2e;
+            color: white;
+            border-color: #444;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100%;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+        }
+        .sidebar-header { padding: 30px 25px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .sidebar-header h2 { font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .sidebar-header h2 i { font-size: 32px; color: #667eea; }
+        .sidebar-header p { font-size: 11px; margin-top: 10px; opacity: 0.6; letter-spacing: 1px; }
+        .sidebar-menu { padding: 20px 0; }
+        .menu-item {
+            padding: 14px 25px;
+            margin: 5px 15px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+        }
+        .menu-item:hover, .menu-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateX(8px);
+        }
+        .menu-item i { width: 24px; font-size: 20px; }
+
+        /* Main Content */
+        .main-content { margin-left: 280px; padding: 20px 30px; min-height: 100vh; }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: 24px;
+            padding: 16px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .welcome-text h3 { font-size: 18px; font-weight: 600; }
+        .welcome-text p { font-size: 12px; color: #888; margin-top: 4px; }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f5f7fb;
+            padding: 10px 20px;
+            border-radius: 16px;
+            width: 320px;
+        }
+        .search-box input { border: none; background: none; outline: none; width: 100%; font-size: 14px; }
+        .user-info { display: flex; align-items: center; gap: 25px; }
+        .user-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            background: #f5f7fb;
+            padding: 6px 15px 6px 8px;
+            border-radius: 40px;
+        }
+        .user-avatar img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #667eea; }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: #f5f7fb;
+            border: none;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-info h4 { font-size: 13px; color: #888; margin-bottom: 8px; }
+        .stat-info h2 { font-size: 32px; color: #1a1a2e; font-weight: 700; }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-icon i { font-size: 28px; color: white; }
+
+        /* Charts */
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .chart-card h3 { font-size: 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        canvas { max-height: 260px; width: 100%; }
+
+        /* Section Card */
+        .section-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary {
+            background: #f0f2f8;
+            color: #555;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8fafd; font-weight: 600; font-size: 13px; }
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fed7aa; color: #92400e; }
+        .action-icons i { cursor: pointer; padding: 5px; margin: 0 3px; border-radius: 6px; }
+        .action-icons .edit { color: #667eea; }
+        .action-icons .delete { color: #ef4444; }
+
+        /* Login/Register Modal */
+        .auth-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+        .auth-modal {
+            background: white;
+            border-radius: 28px;
+            padding: 35px;
+            width: 450px;
+            max-width: 90%;
+            text-align: center;
+        }
+        .auth-modal h2 { margin-bottom: 10px; }
+        .auth-modal .subtitle { color: #888; margin-bottom: 25px; font-size: 14px; }
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #f0f2f8;
+            border-radius: 15px;
+            padding: 5px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .auth-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        .auth-form input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 14px;
+            font-size: 14px;
+        }
+        .auth-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .error-msg { color: #ef4444; font-size: 13px; margin-top: 10px; display: none; }
+        .success-msg { color: #10b981; font-size: 13px; margin-top: 10px; display: none; }
+        .close-auth {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        /* Footer Contact */
+        .contact-footer {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 28px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .contact-info {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .contact-link:hover { transform: translateX(5px); }
+        .repair-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .repair-badge {
+            background: #f0f2f8;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .footer-text {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            width: 500px;
+            max-width: 90%;
+        }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .close-modal { font-size: 28px; cursor: pointer; color: #aaa; background: none; border: none; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: none;
+            z-index: 4000;
+        }
+        .empty-state { text-align: center; padding: 50px; color: #aaa; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .charts-row { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; }
+            .search-box { width: 100%; }
+            .contact-footer { flex-direction: column; text-align: center; }
+        }
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px; left: 15px;
+            z-index: 1001;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) { .menu-toggle { display: block; } .sidebar.show { transform: translateX(0); } }
+    </style>
+</head>
+<body class="light">
+    <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('show')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-car"></i> AutoService Pro</h2>
+            <p>КӘСІБИ CRM ЖҮЙЕСІ</p>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i> <span>Бақылау тақтасы</span></div>
+            <div class="menu-item" data-page="clients"><i class="fas fa-users"></i> <span>Клиенттер</span></div>
+            <div class="menu-item" data-page="orders"><i class="fas fa-clipboard-list"></i> <span>Тапсырыстар</span></div>
+            <div class="menu-item" data-page="cars"><i class="fas fa-car-side"></i> <span>Автокөліктер</span></div>
+            <div class="menu-item" data-page="services"><i class="fas fa-tools"></i> <span>Қызметтер</span></div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="welcome-text">
+                <h3>Қайырлы күн, <span id="userName">Қонақ</span>!</h3>
+                <p><i class="far fa-calendar-alt"></i> <span id="currentDate"></span> | <i class="far fa-clock"></i> <span id="currentTime"></span></p>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="Клиент, тапсырыс іздеу...">
+            </div>
+            <div class="user-info">
+                <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+                <button class="btn-secondary" onclick="showAuthModal()" id="authBtn"><i class="fas fa-user"></i> Кіру/Тіркелу</button>
+                <div class="user-avatar" id="userAvatar" style="display:none">
+                    <img src="https://ui-avatars.com/api/?background=667eea&color=fff" alt="User">
+                    <span id="userNameShort"></span>
+                    <button class="btn-secondary" style="margin-left:10px" onclick="logout()">Шығу</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pageContent"></div>
+
+        <!-- FOOTER with Contact Info -->
+        <div class="contact-footer">
+            <div class="repair-info">
+                <div class="repair-badge"><i class="fas fa-wrench"></i> Диагностика</div>
+                <div class="repair-badge"><i class="fas fa-oil-can"></i> Май ауыстыру</div>
+                <div class="repair-badge"><i class="fas fa-car-side"></i> Кузов жөндеу</div>
+                <div class="repair-badge"><i class="fas fa-microchip"></i> Компьютерлік диагностика</div>
+            </div>
+            <div class="contact-info">
+                <a href="mailto:autoservice@pro.kz" class="contact-link"><i class="fas fa-envelope"></i> autoservice@pro.kz</a>
+                <a href="https://wa.me/77001234567" target="_blank" class="contact-link"><i class="fab fa-whatsapp"></i> WhatsApp: +7 700 123 4567</a>
+                <a href="tel:+77001234567" class="contact-link"><i class="fas fa-phone"></i> +7 700 123 4567</a>
+            </div>
+            <div class="footer-text">
+                © 2026 AutoService Pro | Барлық құқықтар қорғалған
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Login/Register) -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-modal">
+            <span class="close-auth" onclick="closeAuthModal()">&times;</span>
+            <h2><i class="fas fa-car"></i> AutoService Pro</h2>
+            <p class="subtitle">Жүйеге кіру немесе тіркелу</p>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">🔐 Кіру</button>
+                <button class="auth-tab" data-tab="register">📝 Тіркелу</button>
+            </div>
+            <div id="loginForm" class="auth-form active">
+                <input type="email" id="loginEmail" placeholder="Email">
+                <input type="password" id="loginPassword" placeholder="Пароль">
+                <button class="auth-btn" onclick="handleLogin()">Кіру</button>
+                <div id="loginError" class="error-msg"></div>
+            </div>
+            <div id="registerForm" class="auth-form">
+                <input type="text" id="regName" placeholder="Аты-жөні">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="tel" id="regPhone" placeholder="Телефон">
+                <input type="password" id="regPassword" placeholder="Пароль">
+                <input type="password" id="regConfirm" placeholder="Парольді қайталаңыз">
+                <button class="auth-btn" onclick="handleRegister()">Тіркелу</button>
+                <div id="registerError" class="error-msg"></div>
+                <div id="registerSuccess" class="success-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Modal -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="modalTitle">Жаңа клиент</h2><button class="close-modal" onclick="closeModal('clientModal')">&times;</button></div>
+            <form id="clientForm">
+                <input type="hidden" id="clientId">
+                <div class="form-group"><input type="text" id="clientName" placeholder="Аты-жөні" required></div>
+                <div class="form-group"><input type="tel" id="clientPhone" placeholder="Телефон" required></div>
+                <div class="form-group"><input type="email" id="clientEmail" placeholder="Email"></div>
+                <div class="form-group"><textarea id="clientAddress" rows="2" placeholder="Мекен-жайы"></textarea></div>
+                <div class="form-group"><select id="clientStatus"><option>Жаңа</option><option>Тұрақты</option><option>VIP</option></select></div>
+                <button type="submit" class="btn-primary" style="width:100%">Сақтау</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Жаңа тапсырыс</h2><button class="close-modal" onclick="closeModal('orderModal')">&times;</button></div>
+            <form id="orderForm">
+                <div class="form-group"><select id="orderClientId" required><option value="">Клиент таңдаңыз</option></select></div>
+                <div class="form-group"><input type="text" id="orderCar" placeholder="Автокөлік" required></div>
+                <div class="form-group"><select id="orderService"><option>Диагностика</option><option>Жөндеу</option><option>ТҚК</option><option>Май ауыстыру</option></select></div>
+                <div class="form-group"><select id="orderStatus"><option>Күтуде</option><option>Диагностика</option><option>Жөнделуде</option><option>Дайын</option></select></div>
+                <div class="form-group"><input type="number" id="orderPrice" placeholder="Бағасы (₸)" required></div>
+                <button type="submit" class="btn-primary" style="width:100%">Сақтау</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Client Modal -->
+    <div id="viewClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Клиент мәліметтері</h2><button class="close-modal" onclick="closeModal('viewClientModal')">&times;</button></div>
+            <div id="clientViewDetails"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ============ ДЕРЕКТЕР ============
+        let users = [
+            { id: 1, name: "Администратор", email: "admin@autoservice.kz", password: "admin123", phone: "+7 700 000 0000", role: "admin", joinDate: "2024-01-01" }
+        ];
+        let clients = [
+            { id: 1, name: "Азамат Нұрланұлы", phone: "+7 700 123 4567", email: "azamat@email.com", address: "Алматы, Абай 15", status: "Тұрақты", cars: ["Toyota Camry"], ordersCount: 8, totalSpent: 245000, joinDate: "2024-01-15" },
+            { id: 2, name: "Мария Ким", phone: "+7 701 987 6543", email: "maria@email.com", address: "Астана, Мәңгілік 20", status: "VIP", cars: ["Hyundai Tucson"], ordersCount: 15, totalSpent: 580000, joinDate: "2023-06-10" },
+            { id: 3, name: "Ерлан Садықов", phone: "+7 702 555 1234", email: "erlan@email.com", address: "Шымкент, Тауке хан 8", status: "Жаңа", cars: ["Lada Granta"], ordersCount: 1, totalSpent: 25000, joinDate: "2026-06-01" }
+        ];
+        let orders = [
+            { id: 1, clientId: 1, car: "Toyota Camry", service: "Жөндеу", status: "Жөнделуде", price: 45000, date: "2026-06-04" },
+            { id: 2, clientId: 2, car: "Hyundai Tucson", service: "Диагностика", status: "Дайын", price: 15000, date: "2026-06-03" },
+            { id: 3, clientId: 3, car: "Lada Granta", service: "Май ауыстыру", status: "Күтуде", price: 25000, date: "2026-06-04" }
+        ];
+
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let chart1, chart2;
+
+        // ============ ЖАЛПЫ ФУНКЦИЯЛАР ============
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 2500);
+        }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDate').innerText = now.toLocaleDateString('kk-KZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('currentTime').innerText = now.toLocaleTimeString('kk-KZ');
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // ============ ТЕМА РЕЖИМІ ============
+        function toggleTheme() {
+            if(document.body.classList.contains('light')) {
+                document.body.classList.remove('light');
+                document.body.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark');
+                document.body.classList.add('light');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            if(saved === 'dark') {
+                document.body.classList.remove('light');
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.add('light');
+            }
+        }
+        loadTheme();
+
+        // ============ АВТОРИЗАЦИЯ ============
+        function showAuthModal() { document.getElementById('authOverlay').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('authOverlay').style.display = 'none'; }
+
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const tabName = tab.getAttribute('data-tab');
+                document.getElementById('loginForm').classList.toggle('active', tabName === 'login');
+                document.getElementById('registerForm').classList.toggle('active', tabName === 'register');
+            });
+        });
+
+        function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+
+            if(!name || !email || !phone || !password) {
+                errorDiv.innerText = 'Барлық өрістерді толтырыңыз!';
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 3000);
+                return;
+            }
+            if(password !== confirm) {
+                errorDiv.innerText = 'Парольдер сәйкес келмейді!';
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 3000);
+                return;
+            }
+            if(users.find(u => u.email === email)) {
+                errorDiv.innerText = 'Бұл email тіркелген!';
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 3000);
+                return;
+            }
+
+            const newUser = { id: users.length + 1, name, email, password, phone, role: 'client', joinDate: new Date().toISOString().split('T')[0] };
+            users.push(newUser);
+            const newClient = { id: clients.length + 1, name, phone, email, address: '', status: 'Жаңа', cars: [], ordersCount: 0, totalSpent: 0, joinDate: new Date().toISOString().split('T')[0] };
+            clients.push(newClient);
+
+            successDiv.innerText = 'Тіркелу сәтті өтті! Енді кіре аласыз.';
+            successDiv.style.display = 'block';
+            setTimeout(() => successDiv.style.display = 'none', 3000);
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirm').value = '';
+            document.querySelector('.auth-tab[data-tab="login"]').click();
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.email === email && u.password === password);
+            const errorDiv = document.getElementById('loginError');
+
+            if(user) {
+                currentUser = user;
+                localStorage.setItem('autoservice_user', JSON.stringify(currentUser));
+                closeAuthModal();
+                document.getElementById('authBtn').style.display = 'none';
+                document.getElementById('userAvatar').style.display = 'flex';
+                document.getElementById('userName').innerText = currentUser.name;
+                document.getElementById('userNameShort').innerText = currentUser.name;
+                showToast(`Қош келдіңіз, ${currentUser.name}!`);
+                loadDashboard();
+            } else {
+                errorDiv.innerText = 'Қате email немесе пароль!';
+                errorDiv.style.display = 'block';
+                setTimeout(() => errorDiv.style.display = 'none', 3000);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('autoservice_user');
+            document.getElementById('authBtn').style.display = 'block';
+            document.getElementById('userAvatar').style.display = 'none';
+            document.getElementById('userName').innerText = 'Қонақ';
+            showToast('Сіз жүйеден шықтыңыз');
+            loadDashboard();
+        }
+
+        function checkAutoLogin() {
+            const saved = localStorage.getItem('autoservice_user');
+            if(saved) {
+                currentUser = JSON.parse(saved);
+                if(users.find(u => u.id === currentUser.id)) {
+                    document.getElementById('authBtn').style.display = 'none';
+                    document.getElementById('userAvatar').style.display = 'flex';
+                    document.getElementById('userName').innerText = currentUser.name;
+                    document.getElementById('userNameShort').innerText = currentUser.name;
+                }
+            }
+        }
+
+        // ============ ДАШБОРД ============
+        function loadDashboard() {
+            const totalClients = clients.length;
+            const activeOrders = orders.filter(o => o.status !== 'Дайын').length;
+            const totalRevenue = orders.reduce((s, o) => s + o.price, 0);
+            const html = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-info"><h4>Барлық клиенттер</h4><h2>${totalClients}</h2></div><div class="stat-icon"><i class="fas fa-users"></i></div></div>
+                    <div class="stat-card"><div class="stat-info"><h4>Белсенді тапсырыстар</h4><h2>${activeOrders}</h2></div><div class="stat-icon"><i class="fas fa-clipboard-list"></i></div></div>
+                    <div class="stat-card"><div class="stat-info"><h4>Айлық кіріс</h4><h2>${totalRevenue.toLocaleString()} ₸</h2></div><div class="stat-icon"><i class="fas fa-wallet"></i></div></div>
+                    <div class="stat-card"><div class="stat-info"><h4>Аяқталған тапсырыстар</h4><h2>${orders.filter(o=>o.status==='Дайын').length}</h2></div><div class="stat-icon"><i class="fas fa-check-circle"></i></div></div>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Апталық тапсырыстар</h3><canvas id="weeklyChart"></canvas></div>
+                    <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Қызмет түрлері</h3><canvas id="serviceChart"></canvas></div>
+                </div>
+                <div class="section-card">
+                    <div class="section-header"><h2><i class="fas fa-clock"></i> Соңғы тапсырыстар</h2><button class="btn-primary" onclick="switchToPage('orders')"><i class="fas fa-plus"></i> Барлығы</button></div>
+                    <div style="overflow-x:auto;"><table><thead><tr><th>№</th><th>Клиент</th><th>Автокөлік</th><th>Қызмет</th><th>Статус</th><th>Сома</th></tr></thead><tbody>
+                        ${orders.slice(0,4).map(o => { const c = clients.find(c=>c.id===o.clientId); let sc = o.status==='Дайын'?'status-active':'status-pending'; return `<tr><td>#${o.id}</td><td><strong>${c?c.name:'-'}</strong></td><td>${o.car}</td><td>${o.service}</td><td><span class="status ${sc}">${o.status}</span></td><td>${o.price.toLocaleString()} ₸</td></tr>`; }).join('')}
+                    </tbody></table></div>
+                </div>
+            `;
+            document.getElementById('pageContent').innerHTML = html;
+            setTimeout(() => {
+                if(document.getElementById('weeklyChart') && !chart1) chart1 = new Chart(document.getElementById('weeklyChart'), { type: 'line', data: { labels: ['Дүй','Сей','Сәр','Бей','Жұм','Сен','Жек'], datasets: [{ label: 'Тапсырыстар', data: [4,7,5,9,12,8,6], borderColor: '#667eea', tension: 0.4, fill: true }] }, options: { responsive: true } });
+                if(document.getElementById('serviceChart') && !chart2) chart2 = new Chart(document.getElementById('serviceChart'), { type: 'doughnut', data: { labels: ['Жөндеу','Диагностика','ТҚК','Май'], datasets: [{ data: [40,30,20,10], backgroundColor: ['#667eea','#764ba2','#f59e0b','#10b981'] }] }, options: { responsive: true } });
+            }, 100);
+        }
+
+        // ============ КЛИЕНТТЕР ==========
+        function loadClients() {
+            const html = `
+                <div class="section-card">
+                    <div class="section-header"><h2><i class="fas fa-users"></i> Клиенттер тізімі</h2><button class="btn-primary" onclick="openClientModal()"><i class="fas fa-plus"></i> Жаңа клиент</button></div>
+                    <div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Аты-жөні</th><th>Телефон</th><th>Email</th><th>Статус</th><th>Тапсырыстар</th><th>Әрекеттер</th></tr></thead><tbody>
+                        ${clients.map(c => `<tr><td>${c.id}</td><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.email || '-'}</td><td><span class="status ${c.status==='VIP'?'status-active':'status-pending'}">${c.status}</span></td><td>${c.ordersCount}</td><td class="action-icons"><i class="fas fa-edit edit" onclick="editClient(${c.id})"></i><i class="fas fa-trash delete" onclick="deleteClient(${c.id})"></i></td></tr>`).join('')}
+                    </tbody></table></div>
+                </div>
+            `;
+            document.getElementById('pageContent').innerHTML = html;
+        }
+        function openClientModal() { document.getElementById('clientForm').reset(); document.getElementById('clientId').value = ''; document.getElementById('clientModal').style.display = 'flex'; }
+        function editClient(id) { const c = clients.find(c=>c.id===id); if(c) { document.getElementById('clientId').value=c.id; document.getElementById('clientName').value=c.name; document.getElementById('clientPhone').value=c.phone; document.getElementById('clientEmail').value=c.email||''; document.getElementById('clientAddress').value=c.address||''; document.getElementById('clientStatus').value=c.status; document.getElementById('clientModal').style.display='flex'; } }
+        function deleteClient(id) { if(confirm('Жою?')) { clients = clients.filter(c=>c.id!==id); orders = orders.filter(o=>o.clientId!==id); showToast('Клиент жойылды'); if(currentPage==='clients') loadClients(); else loadDashboard(); } }
+        // ============ ТАПСЫРЫСТАР ==========
+        function loadOrders() {
+            const html = `
+                <div class="section-card">
+                    <div class="section-header"><h2><i class="fas fa-clipboard-list"></i> Тапсырыстар тізімі</h2><button class="btn-primary" onclick="openOrderModal()"><i class="fas fa-plus"></i> Жаңа тапсырыс</button></div>
+                    <div style="overflow-x:auto;"><table><thead><tr><th>№</th><th>Клиент</th><th>Автокөлік</th><th>Қызмет</th><th>Статус</th><th>Сома</th><th>Күні</th><th>Әрекет</th></tr></thead><tbody>
+                        ${orders.map(o => { const c = clients.find(c=>c.id===o.clientId); return `<tr><td>#${o.id}</td><td><strong>${c?c.name:'-'}</strong></td><td>${o.car}</td><td>${o.service}</td><td><select onchange="updateOrderStatus(${o.id}, this.value)" style="padding:5px;border-radius:8px"><option ${o.status==='Күтуде'?'selected':''}>Күтуде</option><option ${o.status==='Диагностика'?'selected':''}>Диагностика</option><option ${o.status==='Жөнделуде'?'selected':''}>Жөнделуде</option><option ${o.status==='Дайын'?'selected':''}>Дайын</option></select></td><td>${o.price.toLocaleString()} ₸</td><td>${o.date}</td><td><i class="fas fa-trash delete" onclick="deleteOrder(${o.id})" style="color:#ef4444;cursor:pointer"></i></td></tr>`; }).join('')}
+                    </tbody></table></div>
+                </div>
+            `;
+            document.getElementById('pageContent').innerHTML = html;
+        }
+        function openOrderModal() { const sel = document.getElementById('orderClientId'); if(sel) sel.innerHTML = '<option value="">Клиент таңдаңыз</option>' + clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join(''); document.getElementById('orderForm').reset(); document.getElementById('orderModal').style.display = 'flex'; }
+        function updateOrderStatus(id, status) { const o = orders.find(o=>o.id===id); if(o) { o.status=status; showToast('Статус жаңартылды'); loadOrders(); loadDashboard(); } }
+        function deleteOrder(id) { if(confirm('Жою?')) { orders = orders.filter(o=>o.id!==id); showToast('Тапсырыс жойылды'); if(currentPage==='orders') loadOrders(); else loadDashboard(); } }
+        // ============ АВТОКӨЛІКТЕР ==========
+        function loadCars() {
+            let allCars = [];
+            clients.forEach(c => { c.cars.forEach(car => { allCars.push({ clientName: c.name, car: car }); }); });
+            const html = `<div class="section-card"><h2><i class="fas fa-car-side"></i> Автокөліктер тізімі</h2><table><thead><tr><th>Клиент</th><th>Автокөлік</th></tr></thead><tbody>${allCars.map(c=>`<tr><td><strong>${c.clientName}</strong></td><td>${c.car}</td></tr>`).join('')}</tbody></table></div>`;
+            document.getElementById('pageContent').innerHTML = html;
+        }
+        // ============ ҚЫЗМЕТТЕР ==========
+        function loadServices() {
+            const html = `
+                <div class="section-card">
+                    <h2><i class="fas fa-tools"></i> Біздің қызметтер</h2>
+                    <div class="stats-grid" style="margin-top:20px">
+                        <div class="stat-card"><div class="stat-info"><h4>Диагностика</h4><h2>5 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-stethoscope"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>Май ауыстыру</h4><h2>7 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-oil-can"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>Тежегіш жөндеу</h4><h2>12 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-car-side"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>ТҚК</h4><h2>15 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-check-double"></i></div></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-info"><h4>Кузов жөндеу</h4><h2>30 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-paint-brush"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>Шина ауыстыру</h4><h2>4 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-circle"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>Компьютерлік диагноз</h4><h2>3 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-microchip"></i></div></div>
+                        <div class="stat-card"><div class="stat-info"><h4>Жүргізуші көмегі</h4><h2>2 000 ₸</h2></div><div class="stat-icon"><i class="fas fa-handshake"></i></div></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('pageContent').innerHTML = html;
+        }
+        // ============ НАВИГАЦИЯ ==========
+        function switchToPage(page) {
+            currentPage = page;
+            document.querySelectorAll('.menu-item').forEach(item => {
+                if(item.getAttribute('data-page') === page) item.classList.add('active');
+                else item.classList.remove('active');
+            });
+            if(page === 'dashboard') loadDashboard();
+            else if(page === 'clients') loadClients();
+            else if(page === 'orders') loadOrders();
+            else if(page === 'cars') loadCars();
+            else if(page === 'services') loadServices();
+            if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('show');
+        }
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => switchToPage(item.getAttribute('data-page')));
+        });
+        document.getElementById('clientForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('clientId').value;
+            const data = { name: document.getElementById('clientName').value, phone: document.getElementById('clientPhone').value, email: document.getElementById('clientEmail').value, address: document.getElementById('clientAddress').value, status: document.getElementById('clientStatus').value, cars: [], ordersCount: 0, totalSpent: 0, joinDate: new Date().toISOString().split('T')[0] };
+            if(id) { const idx = clients.findIndex(c=>c.id===parseInt(id)); if(idx!==-1) { clients[idx]={...clients[idx],...data}; showToast('Клиент жаңартылды'); } }
+            else { const newId = Math.max(...clients.map(c=>c.id),0)+1; clients.push({id:newId,...data}); showToast('Клиент қосылды'); }
+            closeModal('clientModal'); if(currentPage==='clients') loadClients(); else loadDashboard();
+        });
+        document.getElementById('orderForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newOrder = { id: orders.length+1, clientId: parseInt(document.getElementById('orderClientId').value), car: document.getElementById('orderCar').value, service: document.getElementById('orderService').value, status: document.getElementById('orderStatus').value, price: parseInt(document.getElementById('orderPrice').value), date: new Date().toISOString().split('T')[0] };
+            orders.push(newOrder);
+            const client = clients.find(c=>c.id===newOrder.clientId);
+            if(client) { client.ordersCount=(client.ordersCount||0)+1; client.totalSpent=(client.totalSpent||0)+newOrder.price; if(!client.cars.includes(newOrder.car)) client.cars.push(newOrder.car); }
+            closeModal('orderModal'); showToast('Тапсырыс қосылды'); if(currentPage==='orders') loadOrders(); else loadDashboard();
+        });
+        window.addEventListener('click', (e) => { if(e.target.classList.contains('modal')) closeModal(e.target.id); });
+        checkAutoLogin();
+        loadDashboard();
+    </script>
+</body>
+</html>
